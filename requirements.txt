@@ -1,0 +1,9 @@
+numpy
+pandas
+pyarrow
+scikit-learn
+tqdm
+kaggle
+# RDKit is pinned by the metric, not by this CPU env.
+# Scored notebooks install the 2026.03.3 wheel offline:
+#   aidensong123 / casmi26-offline-rdkit-2026033

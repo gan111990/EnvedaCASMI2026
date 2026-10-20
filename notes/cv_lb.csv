@@ -1,0 +1,2 @@
+date,submission_id,family,local_mrr,public_lb,runtime_s,notes
+2026-10-20,,S0,0.9133,,97,holdout cross-mode MRR top1=0.860; strict=0.0 leak-check CLEAN; pre-push local run
