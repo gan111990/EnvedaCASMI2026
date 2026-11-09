@@ -1,0 +1,32 @@
+{
+  "kernel": "ravi11dec1990/casmi26-fiora-head-only-025",
+  "source_sha256": "2e10c38cb240da688d1140a507f51918ff91f2757a0a5468c499b3be79f90211",
+  "base_sha256": "6fb0a41186848235558c04ee6fda034b15ee358213b1a2c4737807a1ecb6f4e1",
+  "policy_sha256": "e54904c0be357db0c2e22e7565fc5bbaf65bba3273c1225e204125d3e248ff63",
+  "notebook_sha256": "11455797cdd9747bb19f72295a25463a4590c0ecc91627de367b76bfdbc38d72",
+  "selection_sha256": "2d1cf9e68cac8809dec2d4481fdfbaacb9ff62f798e124089cd4e4bfcf04213c",
+  "development": {
+    "arm": "fiora_head_only",
+    "identities": 1000,
+    "mrr": 0.4864091767437355,
+    "baseline": 0.4854091767437355,
+    "delta": 0.001,
+    "descriptive_ci": [
+      -0.0003333333333333334,
+      0.002416666666666667
+    ],
+    "cohorts": {
+      "public_np_proxy": 0.0,
+      "tims_synthetic": 0.0015873015873015873
+    },
+    "up": 6,
+    "down": 2,
+    "cases_changed": 23,
+    "heads_changed": 23,
+    "correct_heads_broken": 2,
+    "heads_fixed": 6
+  },
+  "confirmation": null,
+  "arm": "fiora_head_only",
+  "datasets_unchanged": true
+}

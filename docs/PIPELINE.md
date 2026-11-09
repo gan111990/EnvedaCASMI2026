@@ -95,6 +95,8 @@ Peak arrays are not rewritten into the index as the raw 73k-length lists.
 
 ## 5. Notebook contract
 
+Push, the description write-up, and the scoring rerun are in [SUBMISSION.md](SUBMISSION.md). This section is the S0 kernel only.
+
 `notebooks/kaggle_kernel/kernel-metadata.json` is internet-off, T4, competition data plus `ravi11dec1990/casmi26-offline-pack`.
 
 The notebook:
@@ -106,7 +108,7 @@ The notebook:
    same metric correctness, faster cold start, one less failure mode. Revisit only if a
    future channel needs on-line chemistry.)
 2. Reads `/kaggle/input/.../test.parquet`.
-3. Writes `/kaggle/working/submission.csv` after the first complete pass, then overwrites it if a second channel finishes. All 400 molecule ids are pre-filled with a placeholder row and the file is rewritten every 50 molecules, so a timeout still leaves a legal file.
+3. Writes `/kaggle/working/submission.csv` in the first code cell, one legal SMILES per id in the test file it was given, then rewrites that full id list as retrieval finishes. The visible file has 400 ids. The scoring rerun may not. A timeout still leaves a legal file.
 4. On any molecule that produces no candidate, keeps a single legal SMILES placeholder as a last resort and counts those molecules in the log. A missing `molecule_id` rejects the whole file.
 
 `scripts/validate_submission.py` must pass on the local copy before `scripts/push_kaggle.sh`.

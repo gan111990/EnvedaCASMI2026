@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-06",
+  "teams": 4832,
+  "top": 0.536,
+  "quantiles": {
+    "q00": 0.536,
+    "q10": 0.48,
+    "q25": 0.473,
+    "q50": 0.415,
+    "q75": 0.234,
+    "q90": 0.132
+  },
+  "medal_cutoffs": {
+    "gold": 0.486,
+    "silver": 0.48,
+    "bronze": 0.48
+  },
+  "largest_tie_bands": {
+    "0.48": 503,
+    "0.479": 245,
+    "0.477": 215,
+    "0.0": 128,
+    "0.464": 100
+  },
+  "public_band_from_docs": {
+    "plain_retrieval": 0.17,
+    "analog_ranker": 0.33
+  },
+  "medal_cutoff_ranks": {
+    "gold": 19,
+    "silver": 241,
+    "bronze": 483
+  },
+  "medal_rules_source": "https://www.kaggle.com/progression/competitions"
+}

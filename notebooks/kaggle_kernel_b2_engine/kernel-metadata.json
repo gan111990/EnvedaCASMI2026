@@ -1,0 +1,20 @@
+{
+  "id": "ravi11dec1990/casmi26-b2-engine",
+  "title": "CASMI26 B2 Engine",
+  "code_file": "kaggle-b2-engine-submit.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [
+    "vedrinjeliazkov/casmi26-fpnet-foldsafe-1029",
+    "ahmedberatozer/casmi26-v2-pool",
+    "ahmedberatozer/casmi26-v3-models",
+    "tngmai20042005/casmi26-offline-rdkit-2026033",
+    "ravi11dec1990/casmi26-poolpop"
+  ],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ]
+}

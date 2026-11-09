@@ -23,7 +23,8 @@ kaggle_pack/ submit_pack/
 | --- | --- |
 | [docs/STRATEGY.md](docs/STRATEGY.md) | Task, measured corpus, model ladder, LB distribution |
 | [docs/PIPELINE.md](docs/PIPELINE.md) | Frozen S0 retrieval spec + eval semantics |
-| [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md) | Dates through 14 Dec 2026, phase status |
+| [docs/EXECUTION-PLAN.md](docs/EXECUTION-PLAN.md) | Dates through 14 Dec 2026, milestone plan |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Submission contract: write-up, push, what spends a slot |
 | [notes/DATA.md](notes/DATA.md) | Counts from the local parquet |
 | [notes/METRIC.md](notes/METRIC.md) | What a correct guess is |
 
@@ -35,7 +36,13 @@ python scripts/eval_holdout.py           # strict + cross holdout MRR, leak chec
 python scripts/predict_test.py           # submission.csv from test.parquet
 python scripts/validate_submission.py    # schema + molecule-id check
 python scripts/pull_leaderboard.py       # LB distribution snapshot -> notes/lb/
+.venv-gpu/bin/python scripts/b2_train_local.py     # B2 fine-tune (local RTX 4070 Ti)
+.venv-gpu/bin/python scripts/b2_engine_rank.py     # local smoke: v3 engine + ranker_0
+python scripts/build_b2_engine_kernel.py  # regenerate the engine submit kernel
 ```
+
+`assets/` (gitignored) holds all experiment data: pools, checkpoints, spec cache,
+training runs. Everything CASMI-related lives in this repo.
 
 Competition: https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra  
 Entry **7 Dec 2026**. Final **14 Dec 2026**. Kernels only. Five submissions a day. Team size 5.

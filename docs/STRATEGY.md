@@ -65,7 +65,12 @@ Winning methods are to be open-sourced, and Enveda intends to keep the test as a
 5. **Fuse spectra before ranking.** A molecule with nine spectra still gets one list of 25.
 6. **Dedup on the metric key**, not on the shipped `inchikey14` and not on raw SMILES text.
 7. **Catalogue ranking beats de novo** on every public number we trust. De novo fills leftover slots.
-8. **PubChem isomer dumps hurt** the current public analog ranker (Class-2 MRR 0.521 → 0.350 on the kitopl write-up). COCONUT plus the train structures is the pool to start from.
+8. **PubChem isomer padding hurts; gated PubChem helps.** Unfiltered isomer
+   padding dropped Class-2 MRR 0.521→0.350 (kitopl ablation). But the public 0.44+
+   family gains from a **gated** PubChem channel: popularity prior
+   `0.25·(log1p SID + log1p PMID)`, promotion to rank 1 only when PubChem `rel>150`,
+   non-pool structures only. Both facts stand — the gate is the difference.
+   Full inventory of what the 0.455 fork crowd runs: [notes/PUBLIC-CODE.md](../notes/PUBLIC-CODE.md).
 9. **Log CV against LB** in `notes/cv_lb.csv`. If the NP holdout and the public score diverge, stop tuning the holdout.
 10. **RDKit in the notebook is a wheel**, version 2026.03.3. A newer or older tautomer enumerator silently changes the metric.
 
@@ -83,12 +88,20 @@ Code-tab cards around 6 Oct 2026, not an official leaderboard export:
 | Community analog ranker | 0.236, T4×2, 55 min | fingerprints + offline RDKit + extra candidate sets |
 | Plain retrieval | 0.174 | spectral match without the analog step |
 
-**Leaderboard distribution, 20 Oct 2026** (`notes/lb/distribution_2026-10-20.json`,
-weekly snapshots via `scripts/pull_leaderboard.py`): 3,635 teams, top **0.495**,
-median **0.352**, gold **0.454** / silver **0.445** / bronze **0.438**; largest tie
-bands 177 teams at 0.456 and 171 at 0.451 (public-fork crowd). The 6-Oct card table
-above is now stale context: the ~0.33 analog band is the median, and medal territory
-is ~0.44+. Before building S1 from scratch, run the claim-testing ladder from
+**Leaderboard velocity (weekly snapshots, `scripts/pull_leaderboard.py`):**
+
+| Date | Teams | Top | Gold | Silver | Bronze | Biggest tie band |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 20 Oct | 3,635 | 0.495 | 0.454 | 0.445 | 0.438 | 177 @ 0.456 |
+| 25 Oct | — | — | 0.464 | 0.456 | 0.441 | 326 @ 0.464 |
+| 29 Oct | 4,307 | 0.516 | 0.472 | 0.465 | 0.452 | 268 @ 0.477 |
+
+The fork band compounds roughly **+0.01/week** — a static fork decays from gold to
+bronze in about a week. Re-pull the distribution and re-identify the best public
+base immediately before any fork attempt; the E006/0.452 analysis of 20 Oct was
+already two generations stale when Track A started (best base on 29 Oct:
+`sanpier/pubchem-neural025-lb-0-466`, author-verified 0.466, all 7 datasets public,
+forked as `casmi26-fork-neural025-claimtest`). Before building S1 from scratch, run the claim-testing ladder from
 `/media/ganga/Kaggle/kaggle_skill.md` §2 over the top public kernels (grep for asset
 locks, fork, free sample run; slots only if a true claim changes decisions).
 
@@ -100,17 +113,41 @@ Class language used by those notebooks: Class 1 is a molecule whose structure is
 
 ## 4. Model ladder
 
+**9-Nov campaign constraint (user):** reproduce Alex's public recipe once as an
+instrumented reference, then pursue measured independent improvements. No serial
+fork/weight loop. Source/pool novelty and actual deployed-stage errors determine
+whether the next substantial intervention is external spectral evidence, gated
+NP/analog coverage, or candidate-aware timsTOF scoring. Freeze matching supervised
+folds and a genuinely untouched confirmation before new training claims; public
+full-refit checkpoint overlap must be accounted for. The public reference is a
+baseline. Advancement requires new coverage or better ranking under comparable
+exclusions, plus deployment and returned-score evidence. Execution contract in
+`assets/b2_run/alex_reproduction_v1/research_contract.json` and the current plan.
+
+
 Train or index **one family at a time**. Parallel GPU jobs only when `nvidia-smi` shows the headroom.
 
 | ID | Model | Where it runs | Role |
 | --- | --- | --- | --- |
-| **S0** | Peak cosine retrieval. timsTOF index first, public libraries as a second channel. Top 200 peaks. Precursor window centered at +1.5 ppm. | CPU | Floor. Submit it. |
-| **S1** | Analog ranker. Nearest neighbor, then COCONUT+train candidates in a shifted 10 ppm window, deduped on the metric key, ranked by fingerprint similarity to the neighbor plus adduct-matched cosine. | CPU + attached fingerprints | Copy the public 0.33 pack |
-| **S2** | Spectrum → fingerprint (MIST or a small transformer), then Tanimoto rank inside the same pool. | GPU train, CPU or T4 infer | The channel that can beat a pure analog of the neighbor |
-| Later | ICEBERG or another forward simulator as a reranker on the top ~200 candidates | T4 | Only if S2's errors are "right pool, wrong order" |
-| Later | DiffMS / MADGEN-style generator | GPU | Slots 15–25 when the pool recall is short |
+| **S0** | Peak cosine retrieval. timsTOF index first, public libraries as a second channel. Top 200 peaks. Precursor window centered at +1.5 ppm. | CPU | Floor + private holdout harness. Submit first. Built (cross MRR 0.9133). |
+| **S1** | **Claim-test the public E006/v80 base** (skill §2 ladder: grep assets → fork → free run → decide). All 16 datasets it rides are public. Our value-add on top: metric-key hygiene (274,195 keys), 250-structure holdout discipline, NP-specific tuning. | CPU + attached packs | The scoring path to the 0.44+ medal band |
+| **S1b** | If building ourselves: FPNet-style fingerprint ranker over COCONUT+train+ChEBI pool. Public checkpoints exist (`casmi26-v4b-models`) — attach before training. | CPU | Fallback if the fork path fails |
+| **S2** | Forward-simulation rerank: GLACIER (arXiv 2606.29161, [coleygroup/ms-pred](https://github.com/coleygroup/ms-pred)) z-scored over all channels, ICEBERG fallback, N1A adduct proxies ([M+NH4]+/[M-H2O+H]+ → [M+H]+). Worth ~+0.03–0.07 public. | T4 | The rerank layer the whole 0.45 band uses |
+| **S3** | **FIORA** positive-mode scratch model trained on the frozen10k-identity panel, best epoch29. Fixed.25 same-formula integration passes600-identity engine-proxy confirmation: MRR+.007870, CI[+.003842,+.012699], NP+.011407. Full-stack transfer API-verified8Nov: .472 vs .473 control (ref58099256), no gain. Head-only followup is exploratory: fresh200 proxy+.003333, CI[0,+.0075], NP0; strict gate fails; head-only v1 ref58112206 API COMPLETE/public.473, matches control at displayed precision. No measured gain; fixed.25 trial closed. Earlier ~64–65% retrieval claim remains withdrawn. See notes/FIORA.md | CPU/T4 | Component gain did not transfer; keep.473, head-only.473 matched control; retain original refresh v2, fixed-model A/B closed |
 | Skip for now | Training a PRISM-scale foundation model | — | We do not have a billion spectra or the months |
-| Skip for now | PubChem isomer expansion | — | Measured to lower Class-2 MRR |
+| Skip for now | Unfiltered PubChem isomer expansion | — | Measured to lower Class-2 MRR (gated channel is S1 territory) |
+
+**Active transfer A/B, 9 Nov:** larger DreaMS fingerprint fusion failed its
+development gate; candidate-aware DreaMS features also failed against the
+engine-only residual ranker. The selected fixed192-tree engine-only model
+passed600-identity confirmation (+.016833 MRR,95% CI[+.007836,+.026574]).
+A discovered double-log popularity mismatch limits that original comparator;
+the same model also gains on a corrected native-prior baseline on the now-opened
+panel (+.016472), a diagnostic rather than new confirmation. Actual .473-stack
+shadow reproduces control exactly; active T4/local parity and output contracts
+pass. Version2 submitted once, ref58153232,API PENDING. Keep refresh v2 .473
+until a returned score. No full-stack or hidden-test gain claimed.
+See [DREAMS.md](../notes/DREAMS.md).
 
 S0 index:
 
@@ -137,7 +174,37 @@ S0 neighbor
 
 ---
 
-## 5. Copy the RSNA operations, not the RSNA model
+## 5. Strategy after the RSNA finals (added 24 Oct 2026)
+
+The RSNA campaign closed 22 Oct: **0.957 public → 0.942 private, outside the medals**.
+The post-mortem (RSNA `docs/CAMPAIGN-RETROSPECTIVE.md`; playbook v1.2+) changed three
+assumptions this repo was built on:
+
+1. **The visible game is not the whole game.** RSNA's top-10 won on label engineering —
+   a technique that never appears in public kernels. The analogous gap here: the public
+   fork band tops at ~0.456 while the LB head is **0.495**. Assume that ~0.04 is a
+   private-technique gap (pools / domain-adapted scoring / rerank depth), not asset locks.
+2. **Tie bands are lotteries.** ~620 teams sit at 0.451–0.456; RSNA's private shift
+   (−0.015, uniform) redistributed the identical-score bands by earliest-achievement.
+   Fork-quality gets us INTO the band; only a better MEMBER (not blend variants —
+   same-family ensembles measured ≈ nothing private) gets us ABOVE it.
+3. **The anchor set is for fitting, not just scoring.** RSNA's single cheapest missed
+   trick (+0.010) was calibrating against the gold anchor they already held. Our
+   250-structure holdout is currently eval-only — same trap. Windows, tier penalties,
+   fusion weights, prior/promotion gates get FITTED on it, and the crowd's public-LB-
+   tuned constants (rel>150, prior 0.25, window 40) are re-fit, not inherited.
+
+**Dual-track plan (this supersedes the "copy the analog ranker" framing):**
+
+| Track | What | Why (evidence) |
+| --- | --- | --- |
+| A. Entry ticket | ~~Submit S0~~ **done 24–25 Oct, public 0.1–0.2 as predicted** (floor + infra proof). Now: claim-test the current best public base — forked `sanpier/pubchem-neural025-lb-0-466` (verified 0.466) as `casmi26-fork-neural025-claimtest`; when its free run completes, score its output on OUR 250-holdout before any slot | Forks clear the band on arrival; free runs verify; slots only for measured deltas; band velocity means the fork target must be re-checked weekly |
+| B. Margin above the band | B1 pool engineering (ChEBI/LOTUS/NP catalogues, license-checked), B2 timsTOF domain adaptation of the FP-ranker (fine-tune on our 1.15M timsTOF refs — the "label iteration" analog), B3 deeper GLACIER coverage than window-40, B4 holdout-fitted calibration of every gate | RSNA winner pattern: single-member quality via inputs+labels ≫ blend composition; 2–4 iteration rounds, each an LB-class measurement |
+| C. Discipline | Two diverse finals picks (RSNA: most-diverse pick was also the best private); sample-verify every kernel; never submit unverified (RSNA lost ~6/20 slots to infra); keep climbing the PUBLIC LB to the last week; **constraint audit** — the "no hosted APIs" rule is inherited from RSNA, verify against CASMI's competition-specific rules/Q&A once (skill v1.5 lesson) | Skill §3/§6, all winner-confirmed |
+
+
+
+## 6. Copy the RSNA operations, not the RSNA model
 
 | RSNA | Here |
 | --- | --- |
@@ -150,11 +217,11 @@ S0 neighbor
 | Gold-58 scored out of fold | 250 NP structures removed from the index by key |
 | Do not vendor numpy / torch | Same. Do vendor RDKit 2026.03.3, which the image lacks. |
 
-Remote GPU, when S2 needs it, uses the same SSH pattern as [the RSNA strategy](../../RSNA-KneeAbnormalityDetection/docs/STRATEGY.md) section 7. Host alias `casmi-gpu`. `scripts/sync_to_remote.sh` pushes code only. Data is small enough to rsync on purpose; it is excluded by default so a sync cannot clobber the parquet.
+Training runs locally on the machine's RTX 4070 Ti SUPER (`.venv-gpu`; see AGENTS.md). The old `casmi-gpu` SSH alias is dead and `scripts/sync_to_remote.sh` has been removed.
 
 ---
 
-## 6. Execution sequence
+## 7. Execution sequence
 
 ### This week
 
@@ -167,8 +234,8 @@ Remote GPU, when S2 needs it, uses the same SSH pattern as [the RSNA strategy](.
 
 1. S0 on the holdout. If adduct-matched timsTOF cosine cannot rank a known NP structure near the top when that structure's *other* spectra are still in GNPS, the peak matching is wrong. Fix that before any network.
 2. Pack, push, submit S0. Record public LB, holdout MRR, runtime.
-3. S1 analog ranker on the attached COCONUT pool. Submit when holdout Class-2 MRR moves, not when the code runs.
-4. S2 fingerprint ranker only after S1 has a public score. Ensemble by rank average of families whose holdout errors differ.
+3. S1: claim-test the public E006/v80 base ([notes/PUBLIC-CODE.md](../notes/PUBLIC-CODE.md)) — fork, free sample run, verify its holdout behaviour against our 250-structure split, then decide fork-vs-build. Submit when our holdout moves, not when the code runs.
+4. S2 GLACIER/ICEBERG rerank layer and S3 DreaMS channel only after S1 has a public score. Ensemble by rank average of families whose holdout errors differ.
 5. Freeze new families by 7 Dec. 8–14 Dec is for selecting the two kernels, not for a new architecture.
 
 ### Two notebooks, same as RSNA
@@ -178,7 +245,7 @@ Remote GPU, when S2 needs it, uses the same SSH pattern as [the RSNA strategy](.
 
 ---
 
-## 7. First commands
+## 8. First commands
 
 ```bash
 python scripts/smoke_local.py
@@ -189,4 +256,4 @@ python scripts/profile_tables.py
 
 CPU packages are in `requirements.txt` (venv at `.venv/`, pinned `rdkit==2026.3.3` on PyPI = the 2026.03.3 scorer pin). Keep a CUDA env separate if S2 training starts; do not install CUDA torch into a notebook-matching CPU venv.
 
-`kaggle-submit-s0.ipynb` exists (20 Oct): loads the pack index, retrieves, writes a checkpoint-safe `submission.csv` (local dry run: 400 rows, 0 placeholders, 97 s). `scripts/push_kaggle.sh` stages the offline pack dataset then pushes the kernel; it consumes no submission slot — only the web "Submit" click does.
+`kaggle-submit-s0.ipynb` exists (20 Oct): loads the pack index, retrieves, writes a checkpoint-safe `submission.csv` (local dry run: 400 rows, 0 placeholders, 97 s). `scripts/push_kaggle.sh` stages the offline pack dataset then pushes the kernel. The push spends no slot. `kaggle competitions submit` does. Description write-up, the commit-run check, and the hidden-test rerun: [SUBMISSION.md](SUBMISSION.md).

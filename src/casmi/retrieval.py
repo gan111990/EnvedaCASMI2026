@@ -123,14 +123,15 @@ def retrieve_molecule(
     blocks: list[IndexBlock],
     topn: int = 25,
     window_ppm: float = WINDOW_PPM,
+    tol_da: float = 0.01,
 ) -> list[tuple[str, str, float, int]]:
     """Ranked (metric_key, canonical_smiles, score, tier), best first.
 
-    score = max over query spectra of peak cosine against the structure's
-    references inside the shifted precursor window. Tiers fill in order:
-    same adduct first, then same ion mode, then anything in the window.
-    A block's exclude_holdout flag decides whether holdout-tagged reference
-    rows may be scored.
+    score = max over query spectra of peak cosine (tol_da match tolerance)
+    against the structure's references inside the shifted precursor window.
+    Tiers fill in order: same adduct first, then same ion mode, then anything
+    in the window. A block's exclude_holdout flag decides whether holdout-tagged
+    reference rows may be scored.
     """
     best: dict[str, tuple[float, int, str]] = {}
     for tier_limit in (TIER_ADDUCT, TIER_ION, TIER_ANY):
@@ -150,7 +151,7 @@ def retrieve_molecule(
                 rows = rows[tiers == tier_limit]
                 qmz, qint = query.mz, query.ints
                 for row in rows:
-                    score = peak_cosine(qmz, qint, *block.spectrum(row))
+                    score = peak_cosine(qmz, qint, *block.spectrum(row), tol_da=tol_da)
                     if score <= 0.0:
                         continue
                     key = meta["metric_key"].iat[row]

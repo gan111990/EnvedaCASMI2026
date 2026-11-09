@@ -1,0 +1,12 @@
+{
+  "base_sha256": "6fb0a41186848235558c04ee6fda034b15ee358213b1a2c4737807a1ecb6f4e1",
+  "all_inherited_code_exact": true,
+  "runtime_sha256": "f69245109cbbcf78cb42704db1f04e22e2bfb8bc1f36d07dd39de18060150bd4",
+  "pack_sha256": "d7c4243193fca29956f48ac8235b91395b58f95eeb20233ff1d91d378c11dce0",
+  "pack_bytes": 2562073,
+  "model_state_sha256": "cfbdee59c95ed18dcebc47f8fd9c5bef001c241bd3fb39cf32e16454379379b9",
+  "new_datasets": [
+    "ravi11dec1990/casmi26-fiora-positive-v1"
+  ],
+  "claim": "FIORA transfer A/B: frozen scratch positive model, same-formula weight0.25 after scored0.473 refresh; models/pool/priors unchanged. Component confirmation delta+0.007870, not full-stack CV."
+}

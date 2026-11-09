@@ -1,6 +1,8 @@
 # Environments
 .venv/
 .venv-gpu/
+.venv-fiora/
+.venv-dreams/
 .cache/
 .pytest_cache/
 .ruff_cache/
@@ -46,3 +48,6 @@ submit_pack/*
 .env
 kaggle.json
 .DS_Store
+# Experiment assets: third-party kits, pools, checkpoints, run dirs (local only;
+# code lives in scripts/src, uploads live on Kaggle as datasets)
+assets/

@@ -19,7 +19,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-rm -rf "$PACK/src" "$PACK/scripts" "$PACK/weights" "$PACK/wheels"
+rm -rf "$PACK/src" "$PACK/scripts" "$PACK/weights" "$PACK/wheels" "$PACK"/*.zip
 mkdir -p "$PACK/weights" "$PACK/wheels" "$PACK/scripts" "$PACK/src"
 
 cp -a "$ROOT/src/casmi" "$PACK/src/"
@@ -35,7 +35,17 @@ fi
 if [[ -f "$ROOT/weights/metric_keys.parquet" ]]; then
   cp -a "$ROOT/weights/metric_keys.parquet" "$PACK/weights/"
 fi
-du -sh "$PACK/weights" 2>/dev/null || true
+
+# kaggle CLI 2.2.5 silently skips subdirectories on dataset version upload.
+# Ship each top-level dir as a zip (store mode: the npz payloads don't compress).
+# Kaggle extracts each zip into a folder named after the zip, so zip the CONTENTS
+# (entries must be casmi/..., s0/... — not src/casmi/... which doubles the path).
+cd "$PACK/src"    && zip -qr0 "$PACK/src.zip" .
+cd "$PACK/scripts" && zip -qr0 "$PACK/scripts.zip" .
+cd "$PACK/weights" && zip -qr0 "$PACK/weights.zip" .
+rm -rf "$PACK/src" "$PACK/scripts" "$PACK/weights" "$PACK/wheels"
+cd - >/dev/null
+du -sh "$PACK"/*.zip 2>/dev/null
 
 if [[ "$SKIP_WHEELS" -eq 0 ]]; then
   echo "Place the RDKit 2026.03.3 cp312 wheel in $PACK/wheels before upload."

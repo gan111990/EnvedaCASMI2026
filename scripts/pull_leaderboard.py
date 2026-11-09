@@ -28,7 +28,18 @@ sys.path.insert(0, str(ROOT / "src"))
 from casmi.constants import COMPETITION  # noqa: E402
 
 OUT_DIR = ROOT / "notes" / "lb"
-MEDAL_FRAC = {"gold": 0.10, "silver": 0.20, "bronze": 0.30}
+MEDAL_RULES = "https://www.kaggle.com/progression/competitions"
+
+
+def medal_ranks(n: int) -> dict[str, int]:
+    """Kaggle competition medal limits, rounded down (not 10/20/30 percent)."""
+    if n < 100:
+        return {"gold": n // 10, "silver": n // 5, "bronze": 2 * n // 5}
+    if n < 250:
+        return {"gold": 10, "silver": n // 5, "bronze": 2 * n // 5}
+    if n < 1000:
+        return {"gold": 10 + n // 500, "silver": 50, "bronze": 100}
+    return {"gold": 10 + n // 500, "silver": n // 20, "bronze": n // 10}
 
 
 def kaggle(*args: str) -> str:
@@ -65,9 +76,11 @@ def main() -> None:
         "top": round(float(scores[0]), 4),
         "quantiles": quantiles,
         "medal_cutoffs": {
-            name: round(float(scores[max(int(n * frac) - 1, 0)]), 4)
-            for name, frac in MEDAL_FRAC.items()
+            name: round(float(scores[rank - 1]), 4) if rank else None
+            for name, rank in medal_ranks(n).items()
         },
+        "medal_cutoff_ranks": medal_ranks(n),
+        "medal_rules_source": MEDAL_RULES,
         "largest_tie_bands": {
             str(score): int(count)
             for score, count in tie_bands.head(5).items()

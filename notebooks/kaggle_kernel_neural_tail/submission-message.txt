@@ -1,0 +1,1 @@
+Neural-tail A/B: final tail RRF weight 0.75 to 1.5 on scored 0.473 refresh; same leaders, models, candidates and priors. User-requested LB transfer test after local confirmation failed.

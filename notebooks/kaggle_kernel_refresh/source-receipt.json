@@ -1,0 +1,10 @@
+{
+  "source": "notes/public_kernels/refresh_20261106/flexonafft/casmi26-closing-the-evidence-gap.ipynb",
+  "sha256": "ae4e0b21909396444d271fd4f1ae8a92c2682e349529b28cb59f79b973d63cf7",
+  "adaptations": [
+    "first-cell fallback",
+    "isolated ROOT",
+    "simulator work-directory links",
+    "valid stage checkpoint copy"
+  ]
+}
