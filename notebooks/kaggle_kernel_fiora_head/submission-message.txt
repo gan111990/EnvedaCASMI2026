@@ -1,1 +1,0 @@
-FIORA head-only0.25 exploratory A/B vs0.473 refresh: same frozen model as0.472 full-FIORA, preserve all other candidate order; no confirmed full-stack gain.

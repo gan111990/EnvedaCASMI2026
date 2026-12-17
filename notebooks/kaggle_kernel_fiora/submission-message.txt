@@ -1,1 +1,0 @@
-FIORA transfer A/B: frozen scratch positive model, same-formula weight0.25 after scored0.473 refresh; models/pool/priors unchanged. Component confirmation delta+0.007870, not full-stack CV.

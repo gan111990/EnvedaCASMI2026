@@ -26,11 +26,10 @@ molecule_id,smiles
 m_005e53,CCO;CCN
 ```
 
-Check locally:
+Check a local file:
 
 ```bash
-python scripts/validate_submission.py
-python scripts/smoke_local.py
+python scripts/validate_submission.py path/to/submission.csv
 ```
 
-Log every public submit in `notes/cv_lb.csv` with the structure-held-out MRR and `runtime_s`. Five submissions per day.
+Public and private scores for the submitted files are in `notes/private_scores.csv`. The competition log of public scores is `notes/cv_lb.csv`.

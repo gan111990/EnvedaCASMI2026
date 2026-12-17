@@ -1,1 +1,0 @@
-Engine residual192 transfer A/B on scored0.473 refresh; Engine1 same-formula top25 correction, other stages unchanged. Component confirmation only, full-stack gain unmeasured.
